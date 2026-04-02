@@ -1,7 +1,6 @@
 const dns = require('node:dns');
 dns.setServers(['8.8.8.8', '1.1.1.1']);
 
-
 require("dotenv").config();
 const express = require("express");
 const { connectToMongoDB } = require("./database");
@@ -10,13 +9,17 @@ const path = require('path');
 const app = express();
 app.use(express.json());
 
-app.use(express.static(path.join(__dirname, '../client/vite-app/dist')));
-app.get("/", (req, res) => {
-  res.sendFile(path.join(__dirname, '../client/vite-app/dist/index.html'));
-});
-
+// API routes FIRST
 const router = require("./routes");
 app.use("/api", router);
+
+// Static files AFTER API routes
+app.use(express.static(path.join(__dirname, '../client/vite-app/dist')));
+
+// Change "/" to "*" to handle all routes
+app.get("*", (req, res) => {
+  res.sendFile(path.join(__dirname, '../client/vite-app/dist/index.html'));
+});
 
 const port = process.env.PORT || 5000;
 
